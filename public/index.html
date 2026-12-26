@@ -151,25 +151,35 @@ function yerel(seviye) {
 const api = async v => { const r = await fetch('/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) }); const j = await r.json(); if (!r.ok) throw new Error(j.hata); return j; };
 function baglan(kod, g) {
   sakla.koy('oda', JSON.stringify({ kod, g }));
-  let ws, bitti = false, son = Date.now();
+  let ws, bitti = false, son = Date.now(), yedek = false;
+  const yokla = async () => { // WebSocket açılamıyorsa durumu saniyede bir sor
+    if (bitti) return;
+    try { const d = await api({ eylem: 'durum', kod, g }); if (!bitti && d) al(d); }
+    catch (e) { if (bitti) return; if (e.message === 'Oda kapanmış') { cikis(); uyar('Oda kapanmış. Yeni oda kurabilirsin.'); return; } uyar('Bağlantı koptu, yeniden bağlanıyor'); }
+    setTimeout(yokla, document.hidden ? 5000 : 900);
+  };
+  const yedegeGec = () => { if (yedek || bitti) return; yedek = true; const w = ws; ws = null; try { w.close(); } catch {} yokla(); };
   const ac = () => {
     const w = ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/akis?kod=' + encodeURIComponent(kod) + '&g=' + encodeURIComponent(g));
-    son = Date.now();
+    son = Date.now(); let acildi = false;
+    setTimeout(() => { if (!acildi && w === ws) yedegeGec(); }, 4000);
+    w.onopen = () => { acildi = true; };
     w.onmessage = e => { son = Date.now(); if (bitti || w !== ws || e.data === 'p') return; const d = JSON.parse(e.data); d ? al(d) : cikis(); };
     w.onclose = e => {
       if (bitti || w !== ws) return;
       if (e.code === 4404) { cikis(); uyar('Oda kapanmış. Yeni oda kurabilirsin.'); return; }
       if (e.code === 4001) { kapat(); goster('giris'); uyar('Oyun başka bir sekmede açıldı'); return; }
+      if (!acildi) { yedegeGec(); return; }
       if (D) uyar('Bağlantı koptu, yeniden bağlanıyor');
       setTimeout(() => bitti || w !== ws || ac(), 1500);
     };
   };
   ac();
-  const canli = setInterval(() => { if (Date.now() - son > 45e3) ac(); else if (ws.readyState === 1) ws.send('p'); }, 20e3);
-  const don = () => { if (!document.hidden && !bitti && ws.readyState > 1) ac(); }; // başka uygulamadan dönünce
+  const canli = setInterval(() => { if (yedek) return; if (Date.now() - son > 45e3) ac(); else if (ws.readyState === 1) ws.send('p'); }, 20e3);
+  const don = () => { if (!document.hidden && !bitti && !yedek && ws.readyState > 1) ac(); }; // başka uygulamadan dönünce
   document.addEventListener('visibilitychange', don);
-  kapat = () => { bitti = true; ws.close(); clearInterval(canli); document.removeEventListener('visibilitychange', don); };
-  yolla = async (eylem, v) => { try { return (await api({ ...v, eylem, kod, g })).sonuc; } catch (e) { uyar(e instanceof TypeError ? 'Sunucuya ulaşılamadı, tekrar dene' : e.message); return 'hata'; } };
+  kapat = () => { bitti = true; ws && ws.close(); clearInterval(canli); document.removeEventListener('visibilitychange', don); };
+  yolla = async (eylem, v) => { try { const s = (await api({ ...v, eylem, kod, g })).sonuc; if (yedek && !bitti && eylem !== 'cik') api({ eylem: 'durum', kod, g }).then(d => bitti || al(d)).catch(() => {}); return s; } catch (e) { uyar(e instanceof TypeError ? 'Sunucuya ulaşılamadı, tekrar dene' : e.message); return 'hata'; } };
 }
 async function gir(eylem, kod) {
   try { const r = await api({ eylem, kod, ad: $('ad').value }); baglan(r.kod, r.g); } catch (e) { uyar(e instanceof TypeError ? 'Sunucuya ulaşılamadı, tekrar dene' : e.message); }

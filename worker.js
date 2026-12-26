@@ -59,6 +59,12 @@ export class Salon extends DurableObject {
     const k = this.odalar.get(v.kod), o = k?.oda.bulOyuncu(v.g);
     if (!o) return json(404, { hata: 'Oda kapanmış' });
     const d = k.oda; let sonuc = null;
+    if (v.eylem === 'durum') { // WebSocket'i engelleyen ağlar için yedek yol: istemci durumu düzenli sorar
+      const b = k.baglar.get(v.g);
+      if (b?.yedek) b.son = Date.now();
+      else { k.baglar.set(v.g, { ws: { send() {}, close() {} }, yedek: true, son: Date.now() }); if (b) try { b.ws.close(4001, 'yenilendi'); } catch {} }
+      d.baglanti(o, true); return json(200, d.gorunum(v.g));
+    }
     if (v.eylem === 'cevap') sonuc = d.cevap(o, v.metin);
     else if (v.eylem === 'ipucu') sonuc = d.ipucu(o);
     else if (v.eylem === 'ayar') d.ayarla(o, v);
