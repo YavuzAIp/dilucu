@@ -1,0 +1,8 @@
+{
+  "name": "dilucu",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": { "directory": "./public" },
+  "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salon"] }]
+}

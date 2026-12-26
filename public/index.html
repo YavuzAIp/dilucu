@@ -25,7 +25,7 @@ section{display:flex;flex-direction:column;gap:12px;flex:1}
 .ufak{font-size:15px}.yuz{width:44px;height:44px;flex:none}
 #uyari{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:460px;background:var(--koyu);color:#fff;border-radius:16px;padding:12px 18px;text-align:center;z-index:9}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main>
+</style><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/ikon.png"><link rel="apple-touch-icon" href="/ikon.png"><meta name="theme-color" content="#ffd23f"><script>window.SUNUCU=true</script></head><body><main>
 
 <style>
 #giris h1{font-size:64px;line-height:.9;font-weight:800;text-align:center;margin-top:8px}
@@ -151,20 +151,24 @@ function yerel(seviye) {
 const api = async v => { const r = await fetch('/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) }); const j = await r.json(); if (!r.ok) throw new Error(j.hata); return j; };
 function baglan(kod, g) {
   sakla.koy('oda', JSON.stringify({ kod, g }));
-  let a, bitti = false;
+  let ws, bitti = false, son = Date.now();
   const ac = () => {
-    a = new EventSource('/akis?kod=' + encodeURIComponent(kod) + '&g=' + encodeURIComponent(g));
-    a.onmessage = e => { const d = JSON.parse(e.data); d ? al(d) : cikis(); };
-    a.onerror = async () => {
-      if (bitti) return; if (D) uyar('Bağlantı koptu, yeniden bağlanıyor');
-      if (a.readyState !== 2) return; // tarayıcı kendisi yeniden dener
-      try { await api({ eylem: 'ping', kod, g }); } catch (e) { if (e.message === 'Oda kapanmış' && !bitti) { cikis(); uyar('Oda kapanmış. Yeni oda kurabilirsin.'); return; } }
-      setTimeout(() => bitti || ac(), 1500);
+    const w = ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/akis?kod=' + encodeURIComponent(kod) + '&g=' + encodeURIComponent(g));
+    son = Date.now();
+    w.onmessage = e => { son = Date.now(); if (bitti || w !== ws || e.data === 'p') return; const d = JSON.parse(e.data); d ? al(d) : cikis(); };
+    w.onclose = e => {
+      if (bitti || w !== ws) return;
+      if (e.code === 4404) { cikis(); uyar('Oda kapanmış. Yeni oda kurabilirsin.'); return; }
+      if (e.code === 4001) { kapat(); goster('giris'); uyar('Oyun başka bir sekmede açıldı'); return; }
+      if (D) uyar('Bağlantı koptu, yeniden bağlanıyor');
+      setTimeout(() => bitti || w !== ws || ac(), 1500);
     };
   };
   ac();
-  const canli = setInterval(() => api({ eylem: 'ping', kod, g }).catch(() => {}), 240e3);
-  kapat = () => { bitti = true; a.close(); clearInterval(canli); };
+  const canli = setInterval(() => { if (Date.now() - son > 45e3) ac(); else if (ws.readyState === 1) ws.send('p'); }, 20e3);
+  const don = () => { if (!document.hidden && !bitti && ws.readyState > 1) ac(); }; // başka uygulamadan dönünce
+  document.addEventListener('visibilitychange', don);
+  kapat = () => { bitti = true; ws.close(); clearInterval(canli); document.removeEventListener('visibilitychange', don); };
   yolla = async (eylem, v) => { try { return (await api({ ...v, eylem, kod, g })).sonuc; } catch (e) { uyar(e instanceof TypeError ? 'Sunucuya ulaşılamadı, tekrar dene' : e.message); return 'hata'; } };
 }
 async function gir(eylem, kod) {
