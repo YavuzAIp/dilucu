@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Dilucu</title>
+<meta name="claude:search" content="Dilucu, Türkçe bir kelime yarışı oyunu. Ekrana bir konu gelir, oyuncular süre bitmeden konuya uyan kelimeleri yazar; kimsenin bulamadığı kelime iki puan getirir. Sarı zeminde konuşan kocaman bir ağız çizimi vardır. Bota karşı ya da oda koduyla arkadaşlarla oynanan parti ve genel kültür oyunu.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--sari:#ffd23f;--koyu:#4a0820;--agiz:#7a0f33;--dil:#ff5a76;--dudak:#e3203f;--beyaz:#fffaf0;--acik:#ffe48a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--sari);color:var(--koyu);font:500 17px/1.4 'Baloo 2','Nunito',system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+main{max-width:520px;margin:auto;padding:12px 16px 28px;min-height:100dvh;display:flex;flex-direction:column}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.1;font-weight:800}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:18px;min-height:50px;padding:10px 18px;font-weight:700;background:var(--acik);cursor:pointer;touch-action:manipulation}
+button.ana{background:var(--dudak);color:#fff;font-size:20px;min-height:58px;box-shadow:0 5px 0 #a30f2b}
+button.ana:active{transform:translateY(4px);box-shadow:0 1px 0 #a30f2b}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--koyu);outline-offset:2px}
+input,textarea{width:100%;font-size:18px;border:3px solid var(--koyu);border-radius:18px;background:var(--beyaz);padding:10px 16px;min-height:54px}
+::placeholder{color:#8d5a6a;opacity:1}
+section{display:flex;flex-direction:column;gap:12px;flex:1}
+.sira{display:flex;gap:10px;align-items:center}.sira>.g{flex:1}
+.ufak{font-size:15px}.yuz{width:44px;height:44px;flex:none}
+#uyari{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:460px;background:var(--koyu);color:#fff;border-radius:16px;padding:12px 18px;text-align:center;z-index:9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<style>
+#giris h1{font-size:64px;line-height:.9;font-weight:800;text-align:center;margin-top:8px}
+#giris>p{text-align:center}
+#buyuk{width:calc(100% + 32px);margin:-6px -16px 0;display:block}
+#buyuk .d{transform-origin:200px 150px;animation:sal 2.6s ease-in-out infinite}
+@keyframes sal{50%{transform:scaleY(1.07) rotate(1.5deg)}}
+.sec{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.sec button{padding:6px;min-height:46px}.sec button[aria-pressed=true]{background:var(--koyu);color:#fff}
+</style>
+<section id="giris">
+ <h1>Dilucu</h1><p>Konu gelir, süre akar. Dilinin ucundakini yaz!</p>
+ <svg id="buyuk" viewBox="0 0 400 270" role="img" aria-label="Dilini çıkarmış, dilinden kelimeler dökülen bir ağız">
+  <path d="M22 98C60 38 140 8 176 24q24 12 48 0C260 8 340 38 378 98c-30 90-100 128-178 128S52 188 22 98Z" fill="#e3203f"/>
+  <path d="M56 98c44-34 90-40 144-34 54-6 100 0 144 34-26 62-82 96-144 96S82 160 56 98Z" fill="#7a0f33"/>
+  <path d="M74 88c38-24 82-30 126-24 44-6 88 0 126 24l-10 22q-14 10-26 0-14 12-30 2-14 12-30 2-15 12-30 0-15 12-30 0-16 10-30-2-16 10-30-2-12 10-26 0Z" fill="#fffaf0"/>
+  <path d="M96 46q34-20 62-18" stroke="#ff8b9c" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <g class="d"><path d="M118 160c20-26 60-24 82-12 22-12 62-14 82 12 8 40-6 100-82 100s-90-60-82-100Z" fill="#ff5a76"/><path d="M200 152v58" stroke="#d93a5a" stroke-width="7" stroke-linecap="round"/>
+  <g font-family="'Baloo 2',sans-serif" font-weight="800" font-size="21" text-anchor="middle" fill="#4a0820"><g transform="rotate(-7 162 196)"><rect x="124" y="177" width="76" height="34" rx="12" fill="#ffd23f"/><text x="162" y="201">vişne</text></g><g transform="rotate(6 232 224)"><rect x="184" y="207" width="96" height="34" rx="12" fill="#fffaf0"/><text x="232" y="231">böğürt…</text></g></g></g>
+ </svg>
+ <input id="ad" maxlength="14" placeholder="Adın" aria-label="Adın" autocomplete="nickname">
+ <div id="cevrimici" hidden style="display:grid;gap:12px">
+  <button class="ana" id="odaKur">Oda kur, arkadaşını çağır</button>
+  <form class="sira" id="katil"><input class="g" id="kod" maxlength="4" placeholder="Oda kodu" aria-label="Oda kodu" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"><button style="min-height:54px">Katıl</button></form>
+ </div>
+ <h2>Bota karşı oyna</h2>
+ <div class="sec" id="botlar"><button data-bot="kolay">Kolay</button><button data-bot="orta">Orta</button><button data-bot="zor">Zor</button></div>
+ <p class="ufak" id="cevrimdisi">Bu sayfada yalnızca bota karşı oynanır. Arkadaş odaları, oyunu kendi sunucunda açınca görünür.</p>
+</section>
+
+<style>
+#lobiKod{font-size:68px;line-height:1;font-weight:800;letter-spacing:.08em;text-align:center;background:var(--agiz);color:#fff;border-radius:40px 40px 90px 90px;padding:22px 10px 26px;border:10px solid var(--dudak)}
+.kisi{display:flex;align-items:center;gap:10px;padding:5px 0}.kisi b{flex:1;font-size:19px}
+</style>
+<section id="lobi" hidden>
+ <p style="text-align:center">Arkadaşların bu kodla girsin</p><div id="lobiKod"></div>
+ <button id="davet">Davet bağlantısını paylaş</button>
+ <div id="kisiler"></div>
+ <div id="ayarlar" style="display:grid;gap:10px">
+  <b>Tur sayısı</b><div class="sec" id="aTur"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div>
+  <b>Tur süresi</b><div class="sec" id="aSure"><button data-v="30">30 sn</button><button data-v="45">45 sn</button><button data-v="60">60 sn</button></div>
+  <label for="ozel"><b>Kendi konuların</b> (isteğe bağlı, her satıra bir tane)</label>
+  <textarea id="ozel" rows="2" maxlength="430" placeholder="Bizim gruptan birinin sık söylediği laf"></textarea>
+  <button class="ana" id="basla">Başlat</button>
+ </div>
+ <p id="bekle" style="text-align:center"></p>
+</section>
+
+<style>
+#agiz{background:var(--agiz);border:9px solid var(--dudak);border-radius:34px 34px 60px 60px;overflow:hidden;text-align:center;color:#fff}
+#disler{height:20px;background:radial-gradient(ellipse 50% 100% at 50% 0,var(--beyaz) 96%,transparent) 0 0/calc(100%/9) 20px}
+#konu{font-size:27px;line-height:1.1;font-weight:800;padding:12px 18px 10px;min-height:52px}
+#dilkap{height:44px;padding:0 14px;position:relative}
+#dilbar{height:60px;background:var(--dil);border-radius:30px 30px 0 0;margin:auto;width:100%;min-width:64px}
+#sure{position:absolute;inset:3px 0 0;font-size:28px;font-weight:800;line-height:42px;color:#fff;font-variant-numeric:tabular-nums}
+#agiz.az #dilbar{background:#fffaf0}#agiz.az #sure{color:var(--dudak)}
+#agiz.ye{animation:ye .22s}@keyframes ye{50%{transform:scale(1.03,.94)}}
+#yaz button{background:var(--koyu);color:#fff;min-height:54px}
+#tepki{min-height:24px;font-weight:700}
+.etiketler{display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start}
+.etiket{background:var(--beyaz);border-radius:13px;padding:4px 12px;font-weight:700}
+.etiket.soru{background:none;box-shadow:inset 0 0 0 2px var(--koyu)}
+#rakip{display:flex;gap:14px;overflow-x:auto}.rk{display:flex;align-items:center;gap:6px;flex:none;font-weight:800;font-size:20px}.rk small{font-size:14px;font-weight:500}.rk .yuz{width:34px;height:34px}
+</style>
+<section id="oyun" hidden>
+ <div class="sira"><b class="g" id="turNo"></b><button class="cik" style="min-height:44px">Çık</button></div>
+ <div id="agiz"><div id="disler"></div><div id="konu"></div><div id="dilkap"><div id="dilbar"></div><div id="sure"></div></div></div>
+ <form id="yaz" class="sira"><input class="g" id="cevap" maxlength="30" placeholder="Yaz, gönder" aria-label="Cevabın" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button>Gönder</button></form>
+ <div class="sira"><div class="g" id="tepki" role="status"></div><button id="ipucu" style="min-height:44px"></button></div>
+ <div id="rakip"></div>
+ <div class="etiketler" id="cevaplarim"></div>
+</section>
+
+<style>
+.puanlar{display:grid;gap:8px}
+.ps{display:flex;align-items:center;gap:10px}.ps .cubuk{height:40px;border-radius:0 20px 20px 0;background:var(--dil);display:flex;align-items:center;padding:0 12px;font-weight:700;color:var(--koyu);white-space:nowrap;min-width:max-content}
+.ps .cubuk.ben{background:var(--dudak);color:#fff}.ps .p{font-size:26px;font-weight:800;margin-left:auto}
+.oy{display:flex;align-items:center;gap:10px;background:var(--beyaz);border-radius:18px;padding:8px 8px 8px 16px;margin-top:8px}
+.oy b{flex:1}.oy button{min-height:44px}.oy button[aria-pressed=true]{background:var(--koyu);color:#fff}
+.klm{display:inline-flex;align-items:center;gap:5px}.klm i{width:14px;height:14px;border-radius:50%;flex:none}.klm.iki{background:var(--koyu);color:#fff}
+.alt{position:sticky;bottom:0;background:var(--sari);padding:8px 0 6px;margin-top:auto}.alt button{width:100%}
+</style>
+<section id="sonuc" hidden>
+ <div class="sira"><b class="g" id="sNo"></b><button class="cik" style="min-height:44px">Çık</button></div>
+ <h2 id="sKonu"></h2><div class="puanlar" id="sPuan"></div>
+ <div id="oylama"><h2>Bunlar listede yok. Sayılsın mı?</h2><div id="oylar"></div></div>
+ <div id="bulunan"><h2>Bulunan kelimeler</h2><p class="ufak">Koyu renkliler tek kişinin bulduğu, 2 puanlık kelimeler.</p><div class="etiketler" id="kelimeler" style="margin-top:8px"></div></div>
+ <div id="kacanlar"><h2>Kimsenin aklına gelmeyen</h2><p id="kacan"></p></div>
+ <div class="alt"><button class="ana" id="hazir"></button></div>
+</section>
+
+<section id="bitti" hidden>
+ <h1 id="bBaslik" style="font-size:44px;line-height:1;text-align:center;margin-top:14px"></h1>
+ <svg id="bYuz" viewBox="0 0 48 48" style="width:62%;margin:0 auto;display:block" aria-hidden="true"></svg>
+ <div class="puanlar" id="bPuan"></div>
+ <div class="alt"><button class="ana" id="yeniden">Bir daha oyna</button><p id="bBekle" style="text-align:center"></p><button class="cik" style="margin-top:12px">Ana ekrana dön</button></div>
+</section>
+</main><div id="uyari" role="alert" hidden></div>
+<script src="oyun.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const RENK = ['#e3203f','#0b8f8a','#2f5fd0','#ff8a1f','#8a3fc0','#2f8f3a','#d14f9b','#5b3a29'];
+const el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; };
+const cizim = r => `<circle cx="24" cy="24" r="22" fill="${RENK[r]}"/><circle cx="17" cy="17" r="5" fill="#fff"/><circle cx="31" cy="17" r="5" fill="#fff"/><circle cx="${17 + r % 3 - 1}" cy="18" r="2.4" fill="#4a0820"/><circle cx="${31 + r % 3 - 1}" cy="18" r="2.4" fill="#4a0820"/><path d="M11 27h26a13 12 0 0 1-26 0Z" fill="#4a0820"/><path d="M${18 + r % 4} 33q6-4 11 0v8q-1 5-5.500 5t-5.500-5Z" fill="#ff9aab"/>`;
+const yuz = r => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 48 48'); s.setAttribute('class', 'yuz'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = cizim(r); return s; };
+const sakla = { al: k => { try { return localStorage.getItem('dilucu-' + k); } catch { return null; } }, koy: (k, v) => { try { v == null ? localStorage.removeItem('dilucu-' + k) : localStorage.setItem('dilucu-' + k, v); } catch {} } };
+const yaziTitret = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+let D = null, bitis = 0, yolla = null, kapat = null, uyariS, oncekiEvre = '', oncekiTur = -1;
+const uyar = m => { $('uyari').textContent = m; $('uyari').hidden = false; clearTimeout(uyariS); uyariS = setTimeout(() => $('uyari').hidden = true, 3200); };
+const goster = id => { for (const s of ['giris','lobi','oyun','sonuc','bitti']) $(s).hidden = s !== id; };
+
+// Yerel oyun: kurallar tarayıcıda çalışır
+function yerel(seviye) {
+  const oda = new Oyun.Oda('BOT', () => queueMicrotask(() => kapat === dur && al(oda.gorunum('ben'))));
+  const ben = oda.ekle('ben', $('ad').value), b = oda.ekle('bot', 'Bot Çenebaz', seviye);
+  function dur() { oda.temizle(); }
+  kapat = dur;
+  yolla = async (e, v = {}) => ({ cevap: () => oda.cevap(ben, v.metin), ipucu: () => oda.ipucu(ben), oyla: () => oda.oyla(ben, v.anahtar), hazir: () => oda.hazirOl(ben), yeniden: () => { oda.yeniden(ben); oda.basla(ben); }, cik: () => {} })[e]();
+  oda.basla(ben);
+}
+// Çevrimiçi oyun: durum sunucudan akar
+const api = async v => { const r = await fetch('/api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) }); const j = await r.json(); if (!r.ok) throw new Error(j.hata); return j; };
+function baglan(kod, g) {
+  sakla.koy('oda', JSON.stringify({ kod, g }));
+  let a, bitti = false;
+  const ac = () => {
+    a = new EventSource('/akis?kod=' + encodeURIComponent(kod) + '&g=' + encodeURIComponent(g));
+    a.onmessage = e => { const d = JSON.parse(e.data); d ? al(d) : cikis(); };
+    a.onerror = async () => {
+      if (bitti) return; if (D) uyar('Bağlantı koptu, yeniden bağlanıyor');
+      if (a.readyState !== 2) return; // tarayıcı kendisi yeniden dener
+      try { await api({ eylem: 'ping', kod, g }); } catch (e) { if (e.message === 'Oda kapanmış' && !bitti) { cikis(); uyar('Oda kapanmış. Yeni oda kurabilirsin.'); return; } }
+      setTimeout(() => bitti || ac(), 1500);
+    };
+  };
+  ac();
+  const canli = setInterval(() => api({ eylem: 'ping', kod, g }).catch(() => {}), 240e3);
+  kapat = () => { bitti = true; a.close(); clearInterval(canli); };
+  yolla = async (eylem, v) => { try { return (await api({ ...v, eylem, kod, g })).sonuc; } catch (e) { uyar(e instanceof TypeError ? 'Sunucuya ulaşılamadı, tekrar dene' : e.message); return 'hata'; } };
+}
+async function gir(eylem, kod) {
+  try { const r = await api({ eylem, kod, ad: $('ad').value }); baglan(r.kod, r.g); } catch (e) { uyar(e instanceof TypeError ? 'Sunucuya ulaşılamadı, tekrar dene' : e.message); }
+}
+function cikis() { kapat && kapat(); kapat = yolla = D = null; oncekiEvre = ''; sakla.koy('oda', null); goster('giris'); }
+
+const ad = no => (D.oyuncular.find(o => o.no === no) || { ad: '?', renk: 0 });
+function puanTablosu(hedef, tur) {
+  const s = [...D.oyuncular].sort((a, b) => b.puan - a.puan), en = Math.max(1, s[0].puan);
+  hedef.replaceChildren(...s.map(o => {
+    const r = el('div', 'ps'), c = el('div', 'cubuk' + (o.no === D.ben ? ' ben' : ''), o.ad + (tur ? '  +' + o.turPuani : '') + (tur && !o.bot && o.hazir ? ' ✓' : ''));
+    const k = el('div'); k.style.flex = '1'; c.style.width = Math.max(4, o.puan / en * 100) + '%'; k.append(c); r.append(yuz(o.renk), k, el('span', 'p', o.puan)); return r;
+  }));
+}
+function al(d) {
+  D = d; bitis = Date.now() + d.kalan; const kurucuyum = d.ben === d.kurucu, yeni = d.evre !== oncekiEvre || d.tur !== oncekiTur;
+  const no = `Tur ${d.tur + 1} / ${d.ayar.tur}`;
+  if (d.evre === 'lobi') {
+    goster('lobi'); $('lobiKod').textContent = d.kod;
+    $('kisiler').replaceChildren(...d.oyuncular.map(o => { const r = el('div', 'kisi'); r.append(yuz(o.renk), el('b', '', o.ad + (o.no === d.ben ? ' (sen)' : ''))); if (o.no === d.kurucu) r.append(el('span', 'ufak', 'oda sahibi')); return r; }));
+    $('ayarlar').hidden = !kurucuyum; $('basla').disabled = d.oyuncular.length < 2;
+    for (const [id, v] of [['aTur', d.ayar.tur], ['aSure', d.ayar.sure]]) for (const b of $(id).children) b.setAttribute('aria-pressed', +b.dataset.v === v);
+    $('bekle').textContent = d.oyuncular.length < 2 ? 'Başlamak için en az bir arkadaşın gelmeli.' : kurucuyum ? '' : `${ad(d.kurucu).ad} oyunu başlatınca giriyoruz. ${d.ayar.tur} tur, ${d.ayar.sure} saniye.`;
+  } else if (d.evre === 'hazir' || d.evre === 'tur') {
+    goster('oyun'); const tur = d.evre === 'tur';
+    $('turNo').textContent = no; $('konu').textContent = d.konu;
+    $('ipucu').textContent = `İpucu (${d.ipucu})`; $('ipucu').disabled = !tur || !d.ipucu; $('ipucu').hidden = d.ozel;
+    $('rakip').replaceChildren(...d.oyuncular.map(o => { const r = el('div', 'rk'); r.append(yuz(o.renk), document.createTextNode(o.sayi), el('small', '', o.no === d.ben ? 'sen' : o.ad)); return r; }));
+    $('cevaplarim').replaceChildren(...d.cevaplarim.slice().reverse().map(c => el('span', 'etiket' + (c.liste ? '' : ' soru'), c.metin + (c.liste ? '' : ' ?'))));
+    if (yeni) { if (!tur) { $('cevap').value = ''; $('tepki').textContent = 'Hazırlan!'; scrollTo(0, 0); } else { $('tepki').textContent = d.ozel ? 'Bu konuda cevapları tur sonunda oylayacaksınız' : 'Başla!'; yaziTitret(40); } $('cevap').focus({ preventScroll: true }); }
+  } else if (d.evre === 'sonuc') {
+    goster('sonuc'); if (yeni) { document.activeElement.blur(); scrollTo(0, 0); yaziTitret(80); }
+    $('sNo').textContent = no + ' bitti'; $('sKonu').textContent = d.konu; puanTablosu($('sPuan'), true);
+    const soru = d.kelimeler.filter(k => !k.liste), iyi = d.kelimeler.filter(k => k.gecerli).sort((a, b) => b.puan - a.puan);
+    $('oylama').hidden = !soru.length;
+    $('oylar').replaceChildren(...soru.map(k => {
+      const r = el('div', 'oy'), m = el('b', '', k.metin); m.append(el('div', 'ufak', k.sahip.map(n => ad(n).ad).join(', ') + (k.gerek ? `, ${k.oy}/${k.gerek} onay` : ', hepiniz yazdınız')));
+      r.append(m); if (k.oyVer) { const b = el('button', '', k.oyum ? 'Sayıldı' : 'Sayılsın'); b.setAttribute('aria-pressed', k.oyum); b.onclick = () => yolla('oyla', { anahtar: k.anahtar }); r.append(b); } else r.append(el('span', 'ufak', k.gecerli ? 'Kabul' : 'Oylamada')); return r;
+    }));
+    $('bulunan').hidden = !iyi.length;
+    $('kelimeler').replaceChildren(...iyi.map(k => { const e = el('span', 'etiket klm' + (k.puan === 2 ? ' iki' : ''), k.metin); for (const n of k.sahip) { const i = el('i'); i.style.background = RENK[ad(n).renk]; i.style.boxShadow = '0 0 0 2px #fffaf0'; i.title = ad(n).ad; e.append(i); } return e; }));
+    $('kacanlar').hidden = !d.kacan.length; $('kacan').textContent = d.kacan.join(', ');
+    const h = d.oyuncular.find(o => o.no === d.ben).hazir; $('hazir').disabled = h;
+    $('hazir').textContent = h ? 'Diğerleri bekleniyor' : d.tur + 1 < d.ayar.tur ? 'Sıradaki konu' : 'Sonucu gör';
+  } else {
+    goster('bitti'); if (yeni) scrollTo(0, 0);
+    const en = Math.max(...d.oyuncular.map(o => o.puan)), k = d.oyuncular.filter(o => o.puan === en);
+    $('bBaslik').textContent = k.length > 1 ? 'Berabere!' : k[0].no === d.ben ? 'Kazandın!' : k[0].ad + ' kazandı';
+    $('bYuz').innerHTML = cizim(k[0].renk); puanTablosu($('bPuan'));
+    $('yeniden').hidden = !kurucuyum; $('bBekle').textContent = kurucuyum ? '' : `Yeni oyunu ${ad(d.kurucu).ad} açabilir.`;
+  }
+  oncekiEvre = d.evre; oncekiTur = d.tur;
+}
+setInterval(() => {
+  if (!D || (D.evre !== 'tur' && D.evre !== 'hazir')) return;
+  const k = Math.max(0, bitis - Date.now()), tur = D.evre === 'tur';
+  $('sure').textContent = Math.ceil(k / 1000); $('dilbar').style.width = (tur ? k / D.ayar.sure / 10 : 100) + '%';
+  $('agiz').classList.toggle('az', tur && k < 10000);
+}, 100);
+
+$('ad').value = sakla.al('ad') || ''; $('ad').oninput = () => sakla.koy('ad', $('ad').value);
+for (const b of $('botlar').children) b.onclick = () => yerel(b.dataset.bot);
+$('odaKur').onclick = async () => { $('odaKur').disabled = true; await gir('kur'); $('odaKur').disabled = false; };
+$('katil').onsubmit = e => { e.preventDefault(); const k = $('kod').value.trim().toLocaleUpperCase('en'); k.length === 4 ? gir('katil', k) : uyar('Oda kodu 4 harfli'); };
+$('davet').onclick = async () => {
+  const url = location.origin + '/?oda=' + D.kod, text = 'Dilucu oynuyoruz, oda kodu: ' + D.kod;
+  if (navigator.share) { try { await navigator.share({ title: 'Dilucu', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text + ' ' + url); uyar('Davet kopyalandı'); } catch { uyar(url); }
+};
+for (const [id, a] of [['aTur', 'tur'], ['aSure', 'sure']]) for (const b of $(id).children) b.onclick = () => yolla('ayar', { [a]: +b.dataset.v });
+$('basla').onclick = async () => { await yolla('ayar', { ozel: $('ozel').value.split('\n') }); yolla('basla'); };
+$('yaz').onsubmit = async e => {
+  e.preventDefault(); const g = $('cevap'), metin = g.value.trim(); g.focus(); if (!metin || !yolla || D.evre !== 'tur') return; g.value = '';
+  const s = await yolla('cevap', { metin });
+  $('tepki').textContent = { dogru: metin + ', oldu!', soru: metin + ' listede yok, oylanacak', tekrar: metin + ' zaten yazıldı', gec: 'Süre bitti' }[s] || '';
+  if (s === 'dogru') { $('agiz').classList.remove('ye'); void $('agiz').offsetWidth; $('agiz').classList.add('ye'); yaziTitret(15); }
+};
+$('ipucu').onpointerdown = e => e.preventDefault(); // klavye açık kalsın
+$('ipucu').onclick = async () => { const s = await yolla('ipucu'); if (s && s !== 'hata') $('tepki').textContent = 'İpucu: ' + s; };
+$('hazir').onclick = () => yolla('hazir'); $('yeniden').onclick = () => yolla('yeniden');
+for (const b of document.querySelectorAll('.cik')) b.onclick = () => { yolla && yolla('cik'); cikis(); };
+
+$('cevrimici').style.display = window.SUNUCU ? 'grid' : 'none'; $('cevrimici').hidden = !window.SUNUCU; $('cevrimdisi').hidden = !!window.SUNUCU;
+if (window.SUNUCU) {
+  const davet = new URLSearchParams(location.search).get('oda'); let eski; try { eski = JSON.parse(sakla.al('oda')); } catch {}
+  if (davet) { $('kod').value = davet.slice(0, 4).toUpperCase(); history.replaceState(null, '', '/'); }
+  if (eski && eski.kod && (!davet || davet.toUpperCase() === eski.kod)) baglan(eski.kod, eski.g);
+  else if (davet) { uyar('Adını yaz, Katıl düğmesine bas'); $('ad').focus(); }
+}
+}
+</script></body></html>
