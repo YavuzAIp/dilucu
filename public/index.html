@@ -114,7 +114,7 @@ section{display:flex;flex-direction:column;gap:12px;flex:1}
  <div id="oylama"><h2>Bunlar listede yok. Sayılsın mı?</h2><div id="oylar"></div></div>
  <div id="bulunan"><h2>Bulunan kelimeler</h2><p class="ufak">Koyu renkliler tek kişinin bulduğu, 2 puanlık kelimeler.</p><div class="etiketler" id="kelimeler" style="margin-top:8px"></div></div>
  <div id="kacanlar"><h2>Kimsenin aklına gelmeyen</h2><p id="kacan"></p></div>
- <div class="alt"><button class="ana" id="hazir"></button></div>
+ <div class="alt"><p id="onay" role="status" style="text-align:center;margin-bottom:6px"></p><button class="ana" id="hazir"></button></div>
 </section>
 
 <section id="bitti" hidden>
@@ -222,8 +222,10 @@ function al(d) {
     $('bulunan').hidden = !iyi.length;
     $('kelimeler').replaceChildren(...iyi.map(k => { const e = el('span', 'etiket klm' + (k.puan === 2 ? ' iki' : ''), k.metin); for (const n of k.sahip) { const i = el('i'); i.style.background = RENK[ad(n).renk]; i.style.boxShadow = '0 0 0 2px #fffaf0'; i.title = ad(n).ad; e.append(i); } return e; }));
     $('kacanlar').hidden = !d.kacan.length; $('kacan').textContent = d.kacan.join(', ');
-    const h = d.oyuncular.find(o => o.no === d.ben).hazir; $('hazir').disabled = h;
-    $('hazir').textContent = h ? 'Diğerleri bekleniyor' : d.tur + 1 < d.ayar.tur ? 'Sıradaki konu' : 'Sonucu gör';
+    const h = d.oyuncular.find(o => o.no === d.ben).hazir, kisi = d.oyuncular.filter(o => o.bagli && !o.bot), tamam = kisi.filter(o => o.hazir).length;
+    $('hazir').disabled = h; $('onay').hidden = kisi.length < 2;
+    $('onay').textContent = `${tamam}/${kisi.length} kişi onayladı. ` + (h ? 'Beklenen: ' + kisi.filter(o => !o.hazir).map(o => o.ad).join(', ') : 'Herkes onaylayınca geçilir.');
+    $('hazir').textContent = h ? 'Onayladın' : kisi.length < 2 ? (d.tur + 1 < d.ayar.tur ? 'Sıradaki konu' : 'Sonucu gör') : d.tur + 1 < d.ayar.tur ? 'Oylamam bitti, sıradaki tura geç' : 'Oylamam bitti, sonucu gör';
   } else {
     goster('bitti'); if (yeni) scrollTo(0, 0);
     const en = Math.max(...d.oyuncular.map(o => o.puan)), k = d.oyuncular.filter(o => o.puan === en);

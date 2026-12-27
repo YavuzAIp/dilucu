@@ -149,7 +149,7 @@ class Oda {
   }
   turBitir() {
     this.temizle(); this.evre = 'sonuc'; this.oylar = {};
-    this.bitis = Date.now() + 60000; this.kur(() => this.ilerle(), 60000); this.degisti();
+    this.bitis = 0; this.degisti(); // süre yok: bağlı herkes onaylayınca ilerler
   }
   kelimeler() {
     const m = new Map();
